@@ -12,7 +12,7 @@ A browser-based tool for making on-brand match posters for Pocklington RUFC, plu
 - **Download JPEG**, plus **Share** on phones (sends straight to Instagram, WhatsApp, etc.).
 - A first cut of the brand page (crest downloads, colours with copy buttons) at `#/brand`.
 
-Coming next, per the project plan: Match Day, Weekend Fixtures and Team Sheet templates; square and story sizes; the passphrase gate and encrypted rosters; the Cloudflare cut-out Worker; and the full brand page.
+Coming next, per the project plan: Match Day, Weekend Fixtures and Team Sheet templates; square and story sizes; senior rosters; the Cloudflare cut-out Worker; and the full brand page.
 
 ## Run it on your computer
 
@@ -76,4 +76,4 @@ public/assets/           crest SVGs, texture PNGs, sponsor logos, background pho
 
 - Minis and juniors: team-level posters only. No names or photos.
 - Senior player photos only with the player's agreement.
-- Never commit unencrypted personal data. This repo is public.
+- This repo is public. Only put in it what the club already publishes (player names, sponsors). No contact details, dates of birth or junior names.
