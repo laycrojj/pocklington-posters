@@ -1,0 +1,33 @@
+:root {
+  --blue: #02407d;
+  --gold: #fdcc66;
+  --ink: #010b18;
+  --muted: #5a6275;
+  --line: #dde1ea;
+  --bg: #f4f5f8;
+  --display: 'Big Shoulders Display', Oswald, Impact, sans-serif;
+  --headline: Oswald, 'Arial Narrow', sans-serif;
+  --body: Inter, system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: var(--body); color: var(--blue); background: var(--bg); }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+.btn {
+  min-height: 44px; padding: 0 18px; border-radius: 4px; border: 1px solid var(--blue);
+  background: #fff; color: var(--blue); font-weight: 600; display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-primary { background: var(--blue); color: #fff; }
+.btn-gold { background: var(--gold); border-color: var(--gold); color: var(--blue); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field > span { font-size: 13px; font-weight: 600; color: var(--muted); }
+.field input, .field select {
+  min-height: 44px; padding: 0 12px; border: 1px solid #c3c9d6; border-radius: 4px; background: #fff;
+}
+.field input:focus, .field select:focus { outline: 2px solid var(--gold); outline-offset: 1px; }

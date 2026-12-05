@@ -1,0 +1,22 @@
+{
+  "name": "pocklington-posters",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "On-brand poster and social asset generator for Pocklington RUFC",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/big-shoulders-display": "^5.0.0",
+    "@fontsource/inter": "^5.0.0",
+    "@fontsource/oswald": "^5.0.0",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.0",
+    "vite": "^6.0.0"
+  }
+}

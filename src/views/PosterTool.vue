@@ -1,0 +1,213 @@
+<script setup>
+import { ref, reactive, computed, watch, onMounted } from 'vue';
+import { templates, templateById, renderPoster } from '../posters/index.js';
+import { sizes } from '../posters/sizes.js';
+import { teams } from '../config/teams.js';
+import { photos } from '../config/brand.js';
+import { loadDraft, saveDraft, clearDraft } from '../lib/drafts.js';
+import { rasterise, shareOrDownload, download, canShareFiles } from '../lib/export.js';
+
+const templateId = ref('final-score');
+const sizeId = ref('portrait');
+const tpl = computed(() => templateById(templateId.value));
+
+const form = reactive({ ...tpl.value.defaults, ...(loadDraft(templateId.value) || {}) });
+watch(form, () => saveDraft(templateId.value, form), { deep: true });
+
+function resetForm() {
+  clearDraft(templateId.value);
+  Object.assign(form, { ...tpl.value.defaults, photo: null });
+}
+
+// Re-render once the brand fonts have loaded so text is measured with the real fonts.
+const fontsReady = ref(false);
+onMounted(async () => {
+  await document.fonts.ready;
+  fontsReady.value = true;
+});
+
+const svg = computed(() => {
+  fontsReady.value; // dependency
+  return renderPoster(templateId.value, form, sizeId.value);
+});
+
+// ----- Own photo upload (stays on this device) -----
+function onPhoto(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    form.photo = { src: url, w: img.naturalWidth, h: img.naturalHeight, focusX: 0.5, focusY: 0.5 };
+  };
+  img.src = url;
+}
+function useLibraryPhoto(id) {
+  form.photo = null;
+  form.photoId = id;
+}
+
+// ----- Export -----
+const busy = ref(false);
+const message = ref('');
+const shareable = canShareFiles();
+
+function fileName() {
+  const team = teams.find((t) => t.id === form.teamId)?.name || 'team';
+  const slug = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+  return `pocklington-${slug(team)}-${slug(tpl.value.name)}-${slug(form.opposition)}-${sizeId.value}.jpg`;
+}
+
+async function exportPoster(mode) {
+  busy.value = true;
+  message.value = '';
+  try {
+    const size = sizes[sizeId.value];
+    const blob = await rasterise(svg.value, { width: size.w, height: size.h });
+    if (mode === 'share') {
+      const result = await shareOrDownload(blob, fileName(), tpl.value.name);
+      message.value = result === 'downloaded' ? 'Saved to your downloads.' : '';
+    } else {
+      download(blob, fileName());
+      message.value = 'Saved to your downloads.';
+    }
+  } catch (e) {
+    message.value = `Sorry, that didn't work: ${e.message}`;
+  } finally {
+    busy.value = false;
+  }
+}
+</script>
+
+<template>
+  <main class="tool">
+    <section class="panel">
+      <h1>Make a poster</h1>
+
+      <div class="types" role="radiogroup" aria-label="Poster type">
+        <button
+          v-for="t in templates"
+          :key="t.id"
+          type="button"
+          role="radio"
+          :aria-checked="templateId === t.id"
+          :class="['type', { on: templateId === t.id }]"
+          :disabled="t.comingSoon"
+          @click="templateId = t.id"
+        >
+          {{ t.name }}<small v-if="t.comingSoon">Coming soon</small>
+        </button>
+      </div>
+
+      <form class="fields" @submit.prevent>
+        <label class="field">
+          <span>Team</span>
+          <select v-model="form.teamId">
+            <option v-for="t in teams.filter((x) => !x.teamLevelOnly)" :key="t.id" :value="t.id">{{ t.name }}</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>League / competition</span>
+          <input v-model="form.league" placeholder="e.g. Counties 1 Yorkshire" />
+        </label>
+        <div class="row">
+          <label class="field">
+            <span>Date</span>
+            <input v-model="form.date" placeholder="28th November" />
+          </label>
+          <label class="field">
+            <span>Venue</span>
+            <input v-model="form.venue" placeholder="Percy Road" />
+          </label>
+        </div>
+        <label class="field">
+          <span>Opposition</span>
+          <input v-model="form.opposition" placeholder="Dinnington" />
+        </label>
+        <div class="row">
+          <label class="field">
+            <span>Pocklington score</span>
+            <input v-model="form.ourScore" inputmode="numeric" />
+          </label>
+          <label class="field">
+            <span>Opposition score</span>
+            <input v-model="form.theirScore" inputmode="numeric" />
+          </label>
+        </div>
+
+        <fieldset class="photos">
+          <legend>Background photo</legend>
+          <div class="thumbs">
+            <button
+              v-for="p in photos"
+              :key="p.id"
+              type="button"
+              :class="['thumb', { on: !form.photo && form.photoId === p.id }]"
+              :aria-label="p.label"
+              @click="useLibraryPhoto(p.id)"
+            >
+              <img :src="p.src" alt="" />
+            </button>
+            <label :class="['thumb', 'upload', { on: !!form.photo }]">
+              <input type="file" accept="image/*" @change="onPhoto" />
+              <span>{{ form.photo ? 'Your photo' : 'Use your own' }}</span>
+            </label>
+          </div>
+          <p class="hint">Your own photo stays on this device. Senior players only, with their agreement.</p>
+        </fieldset>
+
+        <label class="field">
+          <span>Size</span>
+          <select v-model="sizeId">
+            <option v-for="s in Object.values(sizes)" :key="s.id" :value="s.id" :disabled="!s.ready">
+              {{ s.label }} ({{ s.w }}×{{ s.h }}){{ s.ready ? '' : ' · coming soon' }}
+            </option>
+          </select>
+        </label>
+
+        <button type="button" class="link" @click="resetForm">Start again</button>
+      </form>
+    </section>
+
+    <section class="stage">
+      <div class="preview" :style="{ aspectRatio: `${sizes[sizeId].w} / ${sizes[sizeId].h}` }" v-html="svg"></div>
+      <div class="actions">
+        <button v-if="shareable" type="button" class="btn btn-gold" :disabled="busy" @click="exportPoster('share')">
+          {{ busy ? 'Preparing…' : 'Share' }}
+        </button>
+        <button type="button" class="btn btn-primary" :disabled="busy" @click="exportPoster('download')">
+          {{ busy ? 'Preparing…' : 'Download JPEG' }}
+        </button>
+      </div>
+      <p class="msg" role="status">{{ message }}</p>
+    </section>
+  </main>
+</template>
+
+<style scoped>
+.tool { max-width: 1280px; margin: 0 auto; padding: 24px 20px 64px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+.panel { flex: 1 1 360px; min-width: 0; max-width: 520px; }
+.stage { flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 16px; position: sticky; top: 16px; }
+h1 { font-family: var(--display); font-weight: 800; font-size: 48px; text-transform: uppercase; margin: 0 0 16px; }
+.types { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.type { min-height: 44px; padding: 6px 14px; border: 1px solid #c3c9d6; border-radius: 4px; background: #fff; color: var(--blue); font-weight: 600; display: flex; flex-direction: column; align-items: flex-start; }
+.type small { font-size: 11px; font-weight: 500; color: var(--muted); }
+.type.on { background: var(--blue); color: #fff; border-color: var(--blue); }
+.fields { display: flex; flex-direction: column; gap: 14px; }
+.row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.photos { border: 0; padding: 0; margin: 0; }
+.photos legend { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+.thumbs { display: flex; flex-wrap: wrap; gap: 8px; }
+.thumb { width: 96px; height: 72px; padding: 0; border: 2px solid transparent; border-radius: 4px; overflow: hidden; background: #e7eaf0; display: flex; align-items: center; justify-content: center; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+.thumb.on { border-color: var(--gold); }
+.upload { cursor: pointer; font-size: 12px; font-weight: 600; text-align: center; border: 2px dashed #c3c9d6; }
+.upload input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.hint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+.link { align-self: flex-start; background: none; border: 0; padding: 8px 0; color: var(--muted); text-decoration: underline; }
+.preview { width: 100%; max-width: 560px; box-shadow: 0 10px 30px rgba(1, 11, 24, 0.25); background: #010b18; }
+.preview :deep(svg) { width: 100%; height: 100%; display: block; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.msg { min-height: 1.4em; margin: 0; font-size: 14px; color: var(--muted); }
+@media (max-width: 800px) { .stage { position: static; } }
+</style>

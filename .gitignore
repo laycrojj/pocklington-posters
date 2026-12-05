@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+.env
+.env.*
+# Unencrypted roster data must never be committed
+rosters/*.csv
