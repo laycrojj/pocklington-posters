@@ -24,8 +24,7 @@ jobs:
         with:
           node-version: 20
 
-      # Switch to `npm ci` once a package-lock.json has been committed.
-      - run: npm install
+      - run: npm ci
 
       - run: npm run build
         env:
