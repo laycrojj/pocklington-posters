@@ -17,7 +17,8 @@ export const templateById = (id) => templates.find((t) => t.id === id && !t.comi
 // data.photo (an uploaded photo) wins over data.photoId (library photo).
 export function renderPoster(templateId, data, sizeId = 'portrait') {
   const tpl = templateById(templateId);
-  const size = sizes[sizeId] || sizes.portrait;
+  // A size the template has no approved layout for falls back to portrait.
+  const size = (tpl.sizes.includes(sizeId) && sizes[sizeId]) || sizes.portrait;
   const team = teamById(data.teamId);
   const photo = data.photo || photos.find((p) => p.id === data.photoId) || photos[0];
   return tpl.render(data, size, { team, photo });

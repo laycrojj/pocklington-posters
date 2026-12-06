@@ -1,6 +1,6 @@
 # Rugby Posters — Project Plan
 
-_Last updated: 3 Dec 2026. Club: **Pocklington RUFC**. Owner/maintainer: Owen (personal GitHub, may move to club org/domain later)._
+_Last updated: 6 Dec 2026. Club: **Pocklington RUFC**. Owner/maintainer: Owen (personal GitHub, may move to club org/domain later)._
 
 ## 1. Goal
 
@@ -42,6 +42,26 @@ Designs: https://claude.ai/artifact/1ss9tXfAD1tAVrZohvYru3 — all four v1 poste
 - **Weekend Fixtures:** "WEEKEND FIXTURES" on one line, date range line ("Saturday 5th & Sunday 6th December") with gold underline. One row per fixture, **1–10 rows**: team name in gold Oswald (left column), opposition + (H)/(A) in white Big Shoulders ExtraBold (ellipsis if too long), day (SAT/SUN, small muted Oswald) and kick-off time in big gold Big Shoulders Black, right-aligned. Faint white dividers. Rows are roomier for up to 7 fixtures and tighten for 8–10. Minis & Juniors can be one condensed row (e.g. "U7–U19 · Various (H)").
 - **Sponsors:** "Our sponsors" label; logos in one centred horizontal row at the bottom (on Team Sheet, over a dark gradient band covering the player's legs). Always above the texture.
 - **Margins:** 80px sides, 96px top, 64–72px bottom (at 1080 wide).
+
+### Other sizes (approved per poster as designed)
+
+Each poster has its own layout per size on the canvas (boards named "<Poster> · square/story"). Match those exactly; don't just scale the portrait.
+
+**Final Score — square 1080×1080 (approved 6 Dec):**
+- Padding 80px top, 80px sides, 56px bottom.
+- Title on **one line** ("FINAL SCORE"), Big Shoulders 800, 176px, no wrap.
+- Date line 40px (26px gap above), gold bar 240×6 (20px gap above).
+- Scoreline 48px below the bar: names 100px, scores 170px.
+- Sponsor logos 54px tall.
+- Everything else as portrait.
+
+**Final Score — story 1080×1920 (approved 6 Dec):**
+- **Instagram safe zones:** all text and sponsors sit between y≈290 and y≈1620. Padding is 290px top, 80px sides, 300px bottom. Only the photo and texture run into the top/bottom ~250px (Instagram covers them with the profile bar and reply box).
+- Stacked title "FINAL / SCORE" at 248px.
+- Date line 48px (48px gap above), gold bar 260×7 (28px gap above).
+- Scoreline 72px below the bar: names 112px, scores 196px.
+- Sponsor logos 58px.
+- Photo crop uses the same focus point (covers the taller frame automatically).
 
 ## 4. Featured player cut-out (v1, Team Sheet) — Cloudflare route (decided 3 Dec)
 
@@ -173,14 +193,21 @@ Roster CSV columns (v1): `team, first_name, last_name, positions, squad_number, 
 1. Owen edits the roster CSV locally (including player sponsors)
 2. Commits (or edits the file directly on GitHub); the GitHub Action redeploys
 
-## 12. Build order
+## 12. Workflow
+
+- **Designs happen in claude.ai** on the poster canvas (https://claude.ai/artifact/1ss9tXfAD1tAVrZohvYru3) and the brand page canvas. Agree each design there first.
+- **Building happens in Claude Code** in the repo (`pocklington-posters`), working from this plan (`docs/project-plan.md`) and `CLAUDE.md`.
+- When a design is approved, its rules are written into §3 of this plan. That way Claude Code has exact measurements, not just the picture.
+- Keep `docs/project-plan.md` in the repo as the up-to-date copy.
+
+## 13. Build order
 
 1. ✅ Brand page design (v1 approved)
-2. ✅ Poster designs at 1080×1350: Final Score, Match Day, Team Sheet (featured player), Weekend Fixtures, riso texture · next: square (1080×1080) and story (1080×1920) versions
+2. ✅ Poster designs at 1080×1350: Final Score, Match Day, Team Sheet (featured player), Weekend Fixtures, riso texture · ✅ Final Score square + story (6 Dec) · next: square + story for Match Day, Team Sheet, Weekend Fixtures (designed on the canvas first, then built)
 3. ✅ Repo scaffold (5 Dec): Vue + Vite, GitHub Pages deploy workflow, brand + team config, SVG poster engine (photo treatment, riso texture, sponsor row), JPEG export with embedded fonts/images, share on mobile, drafts. **Final Score working at 1080×1350.** Default repo name `pocklington-posters`; awaiting first push + Pages enabled.
 4. Brand config + brand page built in Vue from the approved design
 5. Poster engine: SVG template → multi-size JPEG / PDF export, texture layer, share, drafts
-6. Final Score template
+6. ✅ Final Score template: portrait, square and story (6 Dec)
 7. Match Day template
 8. Weekend Fixtures template
 9. Senior rosters (plain CSV → pick-lists in the forms)
@@ -189,13 +216,15 @@ Roster CSV columns (v1): `team, first_name, last_name, positions, squad_number, 
 12. Brand pack + AI reference pack generated at build time
 13. Test with a couple of volunteers; launch
 
-## 13. Open items
+## 14. Open items
 
 - [x] Crest as vector SVG + variants
 - [x] Fonts chosen (Big Shoulders, Oswald, Inter)
 - [x] All four v1 poster designs approved (Final Score, Match Day, Team Sheet, Weekend Fixtures); riso texture approved (Subtle, reduced)
 - [x] Background removal: Cloudflare route
 - [x] Output sizes: portrait, square, story, print (landscape dropped)
+- [x] Final Score square + story designs approved
+- [ ] Square + story designs for Match Day, Team Sheet, Weekend Fixtures
 - [ ] Team display names and order (e.g. 1st XV, 2nd XV, 3rd XV, Vets, Women's, Minis & Juniors)
 - [ ] Create Cloudflare account; API token as GitHub secret
 - [ ] Player photo consent wording (incl. Cloudflare processing)

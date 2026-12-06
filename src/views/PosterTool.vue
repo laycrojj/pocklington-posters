@@ -10,6 +10,11 @@ import { rasterise, shareOrDownload, download, canShareFiles } from '../lib/expo
 const templateId = ref('final-score');
 const sizeId = ref('portrait');
 const tpl = computed(() => templateById(templateId.value));
+const sizeReady = (id) => tpl.value.sizes.includes(id);
+// Switching to a poster without this size's layout yet drops back to portrait.
+watch(tpl, () => {
+  if (!sizeReady(sizeId.value)) sizeId.value = 'portrait';
+});
 
 const form = reactive({ ...tpl.value.defaults, ...(loadDraft(templateId.value) || {}) });
 watch(form, () => saveDraft(templateId.value, form), { deep: true });
@@ -24,6 +29,11 @@ const fontsReady = ref(false);
 onMounted(async () => {
   await document.fonts.ready;
   fontsReady.value = true;
+});
+
+const previewStyle = computed(() => {
+  const { w, h } = sizes[sizeId.value];
+  return { aspectRatio: `${w} / ${h}`, width: `min(100%, 560px, calc(80vh * ${w} / ${h}))` };
 });
 
 const svg = computed(() => {
@@ -159,8 +169,8 @@ async function exportPoster(mode) {
         <label class="field">
           <span>Size</span>
           <select v-model="sizeId">
-            <option v-for="s in Object.values(sizes)" :key="s.id" :value="s.id" :disabled="!s.ready">
-              {{ s.label }} ({{ s.w }}×{{ s.h }}){{ s.ready ? '' : ' · coming soon' }}
+            <option v-for="s in Object.values(sizes)" :key="s.id" :value="s.id" :disabled="!sizeReady(s.id)">
+              {{ s.label }} ({{ s.w }}×{{ s.h }}){{ sizeReady(s.id) ? '' : ' · coming soon' }}
             </option>
           </select>
         </label>
@@ -170,7 +180,7 @@ async function exportPoster(mode) {
     </section>
 
     <section class="stage">
-      <div class="preview" :style="{ aspectRatio: `${sizes[sizeId].w} / ${sizes[sizeId].h}` }" v-html="svg"></div>
+      <div class="preview" :style="previewStyle" v-html="svg"></div>
       <div class="actions">
         <button v-if="shareable" type="button" class="btn btn-gold" :disabled="busy" @click="exportPoster('share')">
           {{ busy ? 'Preparing…' : 'Share' }}
@@ -205,7 +215,7 @@ h1 { font-family: var(--display); font-weight: 800; font-size: 48px; text-transf
 .upload input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .hint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
 .link { align-self: flex-start; background: none; border: 0; padding: 8px 0; color: var(--muted); text-decoration: underline; }
-.preview { width: 100%; max-width: 560px; box-shadow: 0 10px 30px rgba(1, 11, 24, 0.25); background: #010b18; }
+.preview { box-shadow: 0 10px 30px rgba(1, 11, 24, 0.25); background: #010b18; }
 .preview :deep(svg) { width: 100%; height: 100%; display: block; }
 .actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .msg { min-height: 1.4em; margin: 0; font-size: 14px; color: var(--muted); }

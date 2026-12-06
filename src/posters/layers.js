@@ -123,7 +123,8 @@ export function teamLine(x, baseline, parts) {
   return out;
 }
 
-export const goldBar = (x, y, width = 240) => `<rect x="${x}" y="${y}" width="${width}" height="6" fill="${colours.gold.hex}"/>`;
+export const goldBar = (x, y, width = 240, height = 6) =>
+  `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${colours.gold.hex}"/>`;
 
 // ---------- Sponsors: label + logos in one centred row, drawn last (above texture) ----------
 export function sponsorRow({ w }, bottom, { logoH = 58, gap = 48, list = clubSponsors } = {}) {
