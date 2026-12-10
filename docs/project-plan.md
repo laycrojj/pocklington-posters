@@ -254,10 +254,10 @@ Roster CSV columns (v1): `team, first_name, last_name, positions, squad_number, 
 4. Brand config + brand page built in Vue from the approved design
 5. Poster engine: SVG template → multi-size JPEG / PDF export, texture layer, share, drafts
 6. ✅ Final Score template: portrait, square and story (6 Dec)
-7. Match Day template
-8. Weekend Fixtures template
-9. Senior rosters (plain CSV → pick-lists in the forms)
-10. Team Sheet template (list, captain, sponsors, 1–10 replacements)
+7. ✅ Match Day template: portrait, square and story (10 Dec)
+8. ✅ Weekend Fixtures template: portrait, square and story (10 Dec)
+9. ✅ Senior rosters: CSV loader and pick-lists (10 Dec). `src/data/rosters.csv` still needs the real names and sponsors
+10. ✅ Team Sheet template (list, captain, sponsors, 1–10 replacements), portrait, square and story, with an uploaded cut-out PNG (10 Dec). Cloudflare background removal, drag/resize and the camera marker come next
 11. Cloudflare Worker + featured player cut-out (clean-up pipeline, drag/resize, photo marker, browser reuse)
 12. Brand pack + AI reference pack generated at build time
 13. Test with a couple of volunteers; launch

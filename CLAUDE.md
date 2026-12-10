@@ -19,7 +19,8 @@ A browser-only tool that lets club volunteers make on-brand match posters, plus 
   - `sponsorRow`
 - **Draw order:** background → content → riso texture → sponsor logos. Sponsors always go above the texture.
 - `src/lib/export.js` inlines every `href` image and the @fontsource `@font-face` rules (as data URLs), draws the SVG onto a canvas, and outputs a JPEG (quality 0.92). Phones get the Web Share API.
-- Text fitting uses `textWidth`/`fitSize`, which measure with canvas and the real loaded fonts. The tool re-renders after `document.fonts.ready`.
+- Text fitting uses `textWidth`/`fitSize`/`ellipsize`, which measure with canvas and the real loaded fonts. The tool re-renders after `document.fonts.ready`.
+- Vertical positions: `lineBox` replays the boards' CSS (line-height, margins) with the real font metrics to get baselines. Newer templates keep the board's CSS numbers in their layout tables and stack them in code.
 - Config is the single source of truth:
   - `src/config/brand.js`: colours, fonts, crest, texture, sponsors, photo library
   - `src/config/teams.js`
@@ -43,15 +44,12 @@ A browser-only tool that lets club volunteers make on-brand match posters, plus 
   - 80px side margins at 1080 wide
 
 ## Status (10 Dec 2026)
-- Done: scaffold, config, poster engine, Final Score in all three sizes (portrait, square, story), JPEG export, drafts, brand page stub.
+- Done: scaffold, config, poster engine, JPEG export, drafts, brand page stub, and all four posters (Final Score, Match Day, Team Sheet, Weekend Fixtures) in portrait, square and story.
+- Rosters: loader and pick-lists are built (`src/config/rosters.js`), but `src/data/rosters.csv` has only its header. Owen fills it in.
+- Team Sheet takes an uploaded cut-out PNG (or none). The player area is fixed: no drag/resize yet.
 - Next, in order:
-  1. Match Day
-  2. Weekend Fixtures
-  3. Senior rosters (plain CSV, not encrypted: names and sponsors are public on the club site)
-  4. Team Sheet
-  5. Cloudflare cut-out Worker and the drag/resize player
-  6. Square and story layouts for Match Day, Team Sheet and Weekend Fixtures: all designs approved on the canvas; measurements in `docs/project-plan.md` §3 "Other sizes". Landscape was dropped.
-  7. The full brand page and AI prompt pack
+  1. Cloudflare cut-out Worker, then drag/resize/flip for the player and the "Photo is of…" camera marker
+  2. The full brand page and AI prompt pack
 
 ## Rules
 - The repo is public. Commit only information the club already publishes (player names, sponsors). Never contact details, dates of birth or junior names.

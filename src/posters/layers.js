@@ -21,6 +21,27 @@ export function textWidth(text, { family, weight = 400, size, letterSpacing = 0 
   return str.length * size * 0.5; // rough fallback outside a browser
 }
 
+// Font metrics (ascent, descent as a fraction of font size) of the loaded fonts. With these,
+// a board's CSS (line-height, margins, flex alignment) can be replayed to get exact baselines.
+const METRICS = { display: [0.984, 0.213], headline: [1.193, 0.289] };
+
+// The line box CSS gives one line of text: its height, and the baseline's offset from its top.
+// lineHeight is a multiple of the font size; leave it out for line-height: normal.
+export function lineBox(face, size, lineHeight) {
+  const [asc, desc] = METRICS[face];
+  const h = lineHeight ? lineHeight * size : (asc + desc) * size;
+  return { h, base: (h - (asc + desc) * size) / 2 + asc * size };
+}
+
+// Cut text down with "…" until it fits maxWidth (CSS text-overflow: ellipsis).
+export function ellipsize(text, maxWidth, opts) {
+  const str = String(text ?? '');
+  if (textWidth(str, opts) <= maxWidth) return str;
+  let n = str.length;
+  while (n > 0 && textWidth(str.slice(0, n).trimEnd() + '…', opts) > maxWidth) n--;
+  return n ? str.slice(0, n).trimEnd() + '…' : '';
+}
+
 // Largest font size (≤ size, ≥ min) at which `text` fits in maxWidth.
 export function fitSize(text, maxWidth, opts, min = opts.size * 0.55) {
   let size = opts.size;
@@ -50,6 +71,17 @@ export function defs({ w, h }) {
       <stop offset="0" stop-color="rgb(2,40,80)" stop-opacity="0.6"/>
       <stop offset="0.3" stop-color="rgb(2,30,62)" stop-opacity="0.82"/>
       <stop offset="0.58" stop-color="rgb(2,22,45)" stop-opacity="0.92"/>
+      <stop offset="1" stop-color="rgb(1,11,24)" stop-opacity="0.98"/>
+    </linearGradient>
+    <linearGradient id="shade-sheet" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgb(2,40,80)" stop-opacity="0.6"/>
+      <stop offset="0.32" stop-color="rgb(2,30,62)" stop-opacity="0.82"/>
+      <stop offset="0.6" stop-color="rgb(2,22,45)" stop-opacity="0.92"/>
+      <stop offset="1" stop-color="rgb(1,11,24)" stop-opacity="0.98"/>
+    </linearGradient>
+    <linearGradient id="sponsor-band" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgb(1,11,24)" stop-opacity="0"/>
+      <stop offset="0.45" stop-color="rgb(1,11,24)" stop-opacity="0.92"/>
       <stop offset="1" stop-color="rgb(1,11,24)" stop-opacity="0.98"/>
     </linearGradient>
     <pattern id="grain" width="540" height="540" patternUnits="userSpaceOnUse">
@@ -127,7 +159,8 @@ export const goldBar = (x, y, width = 240, height = 6) =>
   `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${colours.gold.hex}"/>`;
 
 // ---------- Sponsors: label + logos in one centred row, drawn last (above texture) ----------
-export function sponsorRow({ w }, bottom, { logoH = 58, gap = 48, list = clubSponsors } = {}) {
+// labelGap = the board's CSS gap between the "Our sponsors" label and the logos.
+export function sponsorRow({ w }, bottom, { logoH = 58, gap = 48, labelGap = 18, list = clubSponsors } = {}) {
   if (!list.length) return '';
   const widths = list.map((s) => (s.w / s.h) * logoH);
   const total = widths.reduce((a, b) => a + b, 0) + gap * (list.length - 1);
@@ -142,7 +175,7 @@ export function sponsorRow({ w }, bottom, { logoH = 58, gap = 48, list = clubSpo
     .join('');
   return `
   <g>
-    <text x="${w / 2}" y="${top - 22}" text-anchor="middle" font-family="${esc(fonts.headline)}" font-weight="500" font-size="18" letter-spacing="3.6" fill="${colours.muted}">OUR SPONSORS</text>
+    <text x="${w / 2}" y="${(top - labelGap - (lineBox('headline', 18).h - lineBox('headline', 18).base)).toFixed(1)}" text-anchor="middle" font-family="${esc(fonts.headline)}" font-weight="500" font-size="18" letter-spacing="3.6" fill="${colours.muted}">OUR SPONSORS</text>
     ${logos}
   </g>`;
 }

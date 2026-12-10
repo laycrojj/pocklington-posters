@@ -5,6 +5,9 @@ import { sizes } from '../posters/sizes.js';
 import { teams } from '../config/teams.js';
 import { photos } from '../config/brand.js';
 import { loadDraft, saveDraft, clearDraft } from '../lib/drafts.js';
+import FixturesFields from '../components/FixturesFields.vue';
+import TeamSheetFields from '../components/TeamSheetFields.vue';
+import { crowdedOnSquare } from '../posters/templates/teamSheet.js';
 import { rasterise, shareOrDownload, download, canShareFiles } from '../lib/export.js';
 
 const templateId = ref('final-score');
@@ -16,12 +19,21 @@ watch(tpl, () => {
   if (!sizeReady(sizeId.value)) sizeId.value = 'portrait';
 });
 
-const form = reactive({ ...tpl.value.defaults, ...(loadDraft(templateId.value) || {}) });
+// Defaults hold arrays (fixtures, players), so the form gets its own deep copy.
+const freshDefaults = () => JSON.parse(JSON.stringify(tpl.value.defaults));
+const form = reactive({ ...freshDefaults(), ...(loadDraft(templateId.value) || {}) });
 watch(form, () => saveDraft(templateId.value, form), { deep: true });
+// Each poster type has its own fields and its own draft.
+watch(templateId, (id) => {
+  for (const k of Object.keys(form)) delete form[k];
+  Object.assign(form, { ...freshDefaults(), ...(loadDraft(id) || {}) });
+});
+const has = (field) => field in tpl.value.defaults;
 
 function resetForm() {
   clearDraft(templateId.value);
-  Object.assign(form, { ...tpl.value.defaults, photo: null });
+  for (const k of Object.keys(form)) delete form[k];
+  Object.assign(form, freshDefaults());
 }
 
 // Re-render once the brand fonts have loaded so text is measured with the real fonts.
@@ -63,9 +75,10 @@ const message = ref('');
 const shareable = canShareFiles();
 
 function fileName() {
-  const team = teams.find((t) => t.id === form.teamId)?.name || 'team';
+  const team = has('teamId') ? teams.find((t) => t.id === form.teamId)?.name : 'all teams';
   const slug = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-  return `pocklington-${slug(team)}-${slug(tpl.value.name)}-${slug(form.opposition)}-${sizeId.value}.jpg`;
+  const parts = ['pocklington', team, tpl.value.name, form.opposition, sizeId.value];
+  return `${parts.map(slug).filter(Boolean).join('-')}.jpg`;
 }
 
 async function exportPoster(mode) {
@@ -110,17 +123,21 @@ async function exportPoster(mode) {
       </div>
 
       <form class="fields" @submit.prevent>
-        <label class="field">
+        <label v-if="has('teamId')" class="field">
           <span>Team</span>
           <select v-model="form.teamId">
             <option v-for="t in teams.filter((x) => !x.teamLevelOnly)" :key="t.id" :value="t.id">{{ t.name }}</option>
           </select>
         </label>
-        <label class="field">
+        <label v-if="has('league')" class="field">
           <span>League / competition</span>
           <input v-model="form.league" placeholder="e.g. Counties 1 Yorkshire" />
         </label>
-        <div class="row">
+        <label v-if="has('dateRange')" class="field">
+          <span>Dates</span>
+          <input v-model="form.dateRange" placeholder="Saturday 5th &amp; Sunday 6th December" />
+        </label>
+        <div v-if="has('date')" class="row">
           <label class="field">
             <span>Date</span>
             <input v-model="form.date" placeholder="28th November" />
@@ -130,11 +147,24 @@ async function exportPoster(mode) {
             <input v-model="form.venue" placeholder="Percy Road" />
           </label>
         </div>
-        <label class="field">
+        <label v-if="has('opposition')" class="field">
           <span>Opposition</span>
           <input v-model="form.opposition" placeholder="Dinnington" />
         </label>
-        <div class="row">
+        <div v-if="has('homeAway')" class="row">
+          <label class="field">
+            <span>Home or away</span>
+            <select v-model="form.homeAway">
+              <option value="H">Home (H)</option>
+              <option value="A">Away (A)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Kick-off</span>
+            <input v-model="form.kickOff" placeholder="3pm" />
+          </label>
+        </div>
+        <div v-if="has('ourScore')" class="row">
           <label class="field">
             <span>Pocklington score</span>
             <input v-model="form.ourScore" inputmode="numeric" />
@@ -144,6 +174,9 @@ async function exportPoster(mode) {
             <input v-model="form.theirScore" inputmode="numeric" />
           </label>
         </div>
+
+        <FixturesFields v-if="has('fixtures')" :form="form" />
+        <TeamSheetFields v-if="has('players')" :form="form" />
 
         <fieldset class="photos">
           <legend>Background photo</legend>
@@ -174,6 +207,10 @@ async function exportPoster(mode) {
             </option>
           </select>
         </label>
+
+        <p v-if="templateId === 'team-sheet' && sizeId === 'square' && crowdedOnSquare(form)" class="hint">
+          That's a lot of names for a square post: the type gets small on phones. Portrait or story is easier to read.
+        </p>
 
         <button type="button" class="link" @click="resetForm">Start again</button>
       </form>

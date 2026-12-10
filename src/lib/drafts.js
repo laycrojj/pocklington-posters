@@ -11,8 +11,8 @@ export function loadDraft(templateId) {
 
 export function saveDraft(templateId, data) {
   try {
-    // Uploaded photos are blob: URLs that die with the tab, so they aren't saved.
-    const { photo, ...rest } = data;
+    // Uploaded photos and cut-outs are blob: URLs that die with the tab, so they aren't saved.
+    const { photo, cutout, ...rest } = data;
     localStorage.setItem(key(templateId), JSON.stringify(rest));
   } catch {
     /* storage full or blocked: drafts are a convenience, ignore */

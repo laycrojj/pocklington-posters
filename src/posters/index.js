@@ -1,15 +1,17 @@
 // Poster registry. Templates are added here as they're built.
 import { finalScore } from './templates/finalScore.js';
+import { matchDay } from './templates/matchDay.js';
+import { teamSheet } from './templates/teamSheet.js';
+import { weekendFixtures } from './templates/weekendFixtures.js';
 import { sizes } from './sizes.js';
 import { teamById } from '../config/teams.js';
 import { photos } from '../config/brand.js';
 
 export const templates = [
   finalScore,
-  // Coming next, from the approved designs:
-  { id: 'match-day', name: 'Match Day', comingSoon: true },
-  { id: 'team-sheet', name: 'Team Sheet', comingSoon: true },
-  { id: 'weekend-fixtures', name: 'Weekend Fixtures', comingSoon: true },
+  matchDay,
+  teamSheet,
+  weekendFixtures,
 ];
 
 export const templateById = (id) => templates.find((t) => t.id === id && !t.comingSoon) || finalScore;
