@@ -1,6 +1,6 @@
 // Shared building blocks for every poster template. Templates are plain functions that
 // return an SVG string, so the same markup drives the on-screen preview and the export.
-import { colours, fonts, texture, sponsors as clubSponsors } from '../config/brand.js';
+import { colours, fonts, texture, sponsorsFor } from '../config/brand.js';
 
 export const esc = (s) =>
   String(s ?? '')
@@ -159,9 +159,16 @@ export const goldBar = (x, y, width = 240, height = 6) =>
   `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${colours.gold.hex}"/>`;
 
 // ---------- Sponsors: label + logos in one centred row, drawn last (above texture) ----------
+// team = the poster's team; leave it out on Weekend Fixtures. Which logos show, and their order
+// (main sponsors in the middle), comes from sponsorsFor in brand.js.
 // labelGap = the board's CSS gap between the "Our sponsors" label and the logos.
-export function sponsorRow({ w }, bottom, { logoH = 58, gap = 48, labelGap = 18, list = clubSponsors } = {}) {
+export function sponsorRow({ w }, bottom, { logoH = 58, gap = 48, labelGap = 18, team = null, list = sponsorsFor(team) } = {}) {
   if (!list.length) return '';
+  // Too many logos for the 80px margins: shrink them all (and the gaps) until the row fits.
+  const natural = list.reduce((a, s) => a + (s.w / s.h) * logoH, 0) + gap * (list.length - 1);
+  const scale = Math.min(1, (w - 160) / natural);
+  logoH *= scale;
+  gap *= scale;
   const widths = list.map((s) => (s.w / s.h) * logoH);
   const total = widths.reduce((a, b) => a + b, 0) + gap * (list.length - 1);
   let x = (w - total) / 2;

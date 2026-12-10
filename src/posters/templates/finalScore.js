@@ -108,6 +108,6 @@ function render(data, size, { team, photo }) {
   <rect x="${L}" y="${lay.divider}" width="${R - L}" height="2" fill="#FFFFFF" fill-opacity="0.16"/>
 
   ${risoTexture(size)}
-  ${sponsorRow(size, lay.sponsors.bottom, { logoH: lay.sponsors.logoH })}
+  ${sponsorRow(size, lay.sponsors.bottom, { logoH: lay.sponsors.logoH, team })}
 </svg>`;
 }

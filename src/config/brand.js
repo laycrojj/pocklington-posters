@@ -49,9 +49,21 @@ export const texture = {
   speckle: asset('assets/texture/speckle.png'),
 };
 
-// Sponsors shown in the bottom row of every poster. w/h = the logo file's pixel size.
+// Sponsors shown in the bottom row of the posters. w/h = the logo file's pixel size.
+// - teams: the team ids (from teams.js) a sponsor appears for, e.g. ['womens', 'vets'].
+//   Leave it out to show the sponsor on every team's posters.
+// - main: true = a main sponsor, placed in the middle of the row. Position only: which posters
+//   it appears on is still decided by teams.
+// - showOnWeekendFixtures: true = also shown on the club-wide Weekend Fixtures poster.
 export const sponsors = [
-  { name: 'Churchill Tyres', src: asset('assets/sponsors/churchill-tyres.png'), w: 524, h: 104 },
+  {
+    name: 'Churchill Tyres',
+    src: asset('assets/sponsors/churchill-tyres.png'),
+    w: 524,
+    h: 104,
+    main: true,
+    showOnWeekendFixtures: true,
+  },
 ];
 
 // Background photo library. focusX/focusY (0–1) = the point to keep in frame when cropping.
@@ -66,3 +78,30 @@ export const photos = [
     focusY: 0.5,
   },
 ];
+
+// The sponsors for a poster, in display order. team = the poster's team; null = Weekend Fixtures.
+export function sponsorsFor(team) {
+  const list = sponsors.filter((s) =>
+    team ? !s.teams || s.teams.includes(team.id) : s.showOnWeekendFixtures,
+  );
+  return mainInTheMiddle(list);
+}
+
+// Main sponsors go in the middle; the others are split either side, keeping their order, at the
+// point where the two sides come closest to the same width, so the main logos sit near the centre.
+function mainInTheMiddle(list) {
+  const main = list.filter((s) => s.main);
+  const others = list.filter((s) => !s.main);
+  if (!main.length) return others;
+  const width = (s) => s.w / s.h; // logos share a height, so width follows the aspect ratio
+  const total = others.reduce((a, s) => a + width(s), 0);
+  let best = 0;
+  let bestDiff = Infinity;
+  let left = 0;
+  for (let k = 0; k <= others.length; k++) {
+    const diff = Math.abs(total - 2 * left);
+    if (diff < bestDiff) [best, bestDiff] = [k, diff];
+    if (k < others.length) left += width(others[k]);
+  }
+  return [...others.slice(0, best), ...main, ...others.slice(best)];
+}

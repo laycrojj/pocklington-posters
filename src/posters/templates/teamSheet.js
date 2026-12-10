@@ -190,7 +190,7 @@ function render(data, size, { team, photo }) {
 
   <rect x="0" y="${h - lay.band}" width="${w}" height="${lay.band}" fill="url(#sponsor-band)"/>
   ${risoTexture(size)}
-  ${sponsorRow(size, h - lay.sponsors.bottom, { logoH: lay.sponsors.logoH, labelGap: lay.sponsors.labelGap })}
+  ${sponsorRow(size, h - lay.sponsors.bottom, { logoH: lay.sponsors.logoH, labelGap: lay.sponsors.labelGap, team })}
 </svg>`;
 }
 

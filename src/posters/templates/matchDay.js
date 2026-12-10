@@ -136,6 +136,6 @@ function render(data, size, { team, photo }) {
   ${teamsSvg}
 
   ${risoTexture(size)}
-  ${sponsorRow(size, lay.sponsors.bottom, { logoH: lay.sponsors.logoH })}
+  ${sponsorRow(size, lay.sponsors.bottom, { logoH: lay.sponsors.logoH, team })}
 </svg>`;
 }
