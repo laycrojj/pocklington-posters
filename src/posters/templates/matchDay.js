@@ -51,7 +51,7 @@ export const matchDay = {
   sizes: Object.keys(layouts),
   defaults: {
     teamId: '1st-xv',
-    league: '[League]',
+    league: '', // filled from the team in teams.js
     date: 'Saturday 5th December',
     venue: 'Percy Road',
     opposition: 'Dinnington',

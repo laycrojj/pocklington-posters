@@ -65,7 +65,7 @@ export const teamSheet = {
   sizes: Object.keys(layouts),
   defaults: {
     teamId: '1st-xv',
-    league: '[League]',
+    league: '', // filled from the team in teams.js
     date: 'Saturday 28th November',
     kickOff: '2.15pm',
     venue: 'Percy Road',

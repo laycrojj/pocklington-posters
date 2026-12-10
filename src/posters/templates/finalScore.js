@@ -50,7 +50,7 @@ export const finalScore = {
   sizes: Object.keys(layouts),
   defaults: {
     teamId: '1st-xv',
-    league: '[League]',
+    league: '', // filled from the team in teams.js
     date: '28th November',
     venue: 'Percy Road',
     opposition: 'Dinnington',

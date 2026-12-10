@@ -2,7 +2,7 @@
 import { ref, reactive, computed, watch, onMounted } from 'vue';
 import { templates, templateById, renderPoster } from '../posters/index.js';
 import { sizes } from '../posters/sizes.js';
-import { teams } from '../config/teams.js';
+import { teams, teamById } from '../config/teams.js';
 import { photos } from '../config/brand.js';
 import { loadDraft, saveDraft, clearDraft } from '../lib/drafts.js';
 import FixturesFields from '../components/FixturesFields.vue';
@@ -20,7 +20,16 @@ watch(tpl, () => {
 });
 
 // Defaults hold arrays (fixtures, players), so the form gets its own deep copy.
-const freshDefaults = () => JSON.parse(JSON.stringify(tpl.value.defaults));
+// The league comes from the team's entry in teams.js.
+function freshDefaults() {
+  const d = JSON.parse(JSON.stringify(tpl.value.defaults));
+  if ('league' in d) d.league = teamById(d.teamId).league;
+  return d;
+}
+// Picking a different team brings in its league; the box can still be edited after.
+function onTeamChange() {
+  if (has('league')) form.league = teamById(form.teamId).league;
+}
 const form = reactive({ ...freshDefaults(), ...(loadDraft(templateId.value) || {}) });
 watch(form, () => saveDraft(templateId.value, form), { deep: true });
 // Each poster type has its own fields and its own draft.
@@ -125,7 +134,7 @@ async function exportPoster(mode) {
       <form class="fields" @submit.prevent>
         <label v-if="has('teamId')" class="field">
           <span>Team</span>
-          <select v-model="form.teamId">
+          <select v-model="form.teamId" @change="onTeamChange">
             <option v-for="t in teams.filter((x) => !x.teamLevelOnly)" :key="t.id" :value="t.id">{{ t.name }}</option>
           </select>
         </label>
