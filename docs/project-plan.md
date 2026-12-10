@@ -1,6 +1,6 @@
 # Rugby Posters — Project Plan
 
-_Last updated: 6 Dec 2026. Club: **Pocklington RUFC**. Owner/maintainer: Owen (personal GitHub, may move to club org/domain later)._
+_Last updated: 10 Dec 2026. Club: **Pocklington RUFC**. Owner/maintainer: Owen (personal GitHub, may move to club org/domain later)._
 
 ## 1. Goal
 
@@ -8,7 +8,7 @@ A simple, client-side web tool that lets club volunteers produce consistent, on-
 
 **Core principle:** the tool *fills in templates*, it is not a freeform editor. Volunteers pick a poster type, complete a short form, and get a finished asset. Consistency comes from the constraints. (One deliberate exception: the featured player cut-out on the Team Sheet can be dragged and resized.)
 
-**Teams in scope:** 1st XV, 2nd XV, 3rd XV, Vets, Women's, Minis & Juniors (U7–U19).
+**Teams in scope (display names):** 1st XV, Panthers (2nd XV), Pilgrims (3rd XV), Merovingians (Vets), Women's, Minis & Juniors (U7–U19).
 
 ## 2. Brand decisions (agreed v1, 1 Dec 2026)
 
@@ -43,7 +43,7 @@ Designs: https://claude.ai/artifact/1ss9tXfAD1tAVrZohvYru3 — all four v1 poste
 - **Sponsors:** "Our sponsors" label; logos in one centred horizontal row at the bottom (on Team Sheet, over a dark gradient band covering the player's legs). Always above the texture.
 - **Margins:** 80px sides, 96px top, 64–72px bottom (at 1080 wide).
 
-### Other sizes (approved per poster as designed)
+### Other sizes (all approved)
 
 Each poster has its own layout per size on the canvas (boards named "<Poster> · square/story"). Match those exactly; don't just scale the portrait.
 
@@ -62,6 +62,52 @@ Each poster has its own layout per size on the canvas (boards named "<Poster> ·
 - Scoreline 72px below the bar: names 112px, scores 196px.
 - Sponsor logos 58px.
 - Photo crop uses the same focus point (covers the taller frame automatically).
+
+**Shared rules for square and story (all posters):**
+- **Square:** title always on one line; padding 80/80/56 (Team Sheet and Weekend Fixtures: 64 top, 48 bottom); eyebrow team line stays 39px; sponsor logos 44–54px.
+- **Story:** content between y≈290 and y≈1620 (padding 290 top, 300 bottom); scaled-up type; sponsor logos 56–58px.
+- Same photo treatment, riso texture and sponsors-above-texture as portrait.
+
+**Match Day — square (approved 10 Dec):**
+- Title "MATCH DAY (H|A)" on one line, 150px, with a 0.22em gap between "MATCH" and "DAY".
+- Date 40px (26px gap above); gold bar 240×6 (20px gap above).
+- Teams block 48px below the bar: names 100px, gold "v" 68px, kick-off 170px.
+- Sponsor logos 54px.
+
+**Match Day — story (approved 10 Dec):**
+- Stacked title "MATCH / DAY (H|A)" at 248px.
+- Date 48px (48px gap above); gold bar 260×7 (28px gap above).
+- Teams block 72px below the bar: names 112px, "v" 78px, kick-off 196px with a 24px "KICK-OFF" label.
+
+**Team Sheet — square (approved 10 Dec):**
+- Padding 64 top / 80 sides.
+- Title 104px on one line; opposition line 56px; date line 30px; gold bar 240×6.
+- List 600px wide. Rows: number 22px, name 18px, (C) 14px, sponsor 13px.
+- Row height steps down with replacements: 27px for up to 4, 24px for 5–6, 21px for 7–10. All 10 fit.
+- Player cut-out area 380×760 on the right.
+- Sponsor band: 190px dark gradient, logos 44px, 40px bottom padding.
+- Note: small type on phones with 19+ players. Portrait or story is better for big squads; the tool can hint this.
+
+**Team Sheet — story (approved 10 Dec):**
+- Title 150px on one line; opposition line 84px; date line 40px; gold bar 260×7.
+- List 640px wide. Rows: number 30px, name 25px, (C) 20px, sponsor 17px.
+- Row height: 37px for up to 4 replacements, 33px for 5–6, 29px for 7–10.
+- "Replacements" label 21px.
+- Player cut-out area 460×1360.
+- Sponsor band: 460px gradient, logos 56px, sitting above the 300px bottom safe zone.
+
+**Weekend Fixtures — square (approved 10 Dec):**
+- Padding 64/80/48.
+- Title 104px; date line 34px; gold bar 240×6.
+- Team column 180px at 20px; day 17px; kick-off column min 112px.
+- Rows 82px with opposition/KO at 46px for up to 7 fixtures; 60px with 38px for 8–10.
+- Sponsor logos 46px.
+
+**Weekend Fixtures — story (approved 10 Dec):**
+- Title 120px; date line 44px; gold bar 260×7.
+- Team column 210px at 26px; day 22px; kick-off column min 140px.
+- Rows 112px with 58px type for up to 7 fixtures; 86px with 50px for 8–10.
+- Sponsor logos 58px.
 
 ## 4. Featured player cut-out (v1, Team Sheet) — Cloudflare route (decided 3 Dec)
 
@@ -203,7 +249,7 @@ Roster CSV columns (v1): `team, first_name, last_name, positions, squad_number, 
 ## 13. Build order
 
 1. ✅ Brand page design (v1 approved)
-2. ✅ Poster designs at 1080×1350: Final Score, Match Day, Team Sheet (featured player), Weekend Fixtures, riso texture · ✅ Final Score square + story (6 Dec) · next: square + story for Match Day, Team Sheet, Weekend Fixtures (designed on the canvas first, then built)
+2. ✅ Poster designs at 1080×1350: Final Score, Match Day, Team Sheet (featured player), Weekend Fixtures, riso texture · ✅ square + story for all four posters (Final Score 6 Dec; Match Day, Team Sheet, Weekend Fixtures 10 Dec). **All v1 poster designs complete.**
 3. ✅ Repo scaffold (5 Dec): Vue + Vite, GitHub Pages deploy workflow, brand + team config, SVG poster engine (photo treatment, riso texture, sponsor row), JPEG export with embedded fonts/images, share on mobile, drafts. **Final Score working at 1080×1350.** Default repo name `pocklington-posters`; awaiting first push + Pages enabled.
 4. Brand config + brand page built in Vue from the approved design
 5. Poster engine: SVG template → multi-size JPEG / PDF export, texture layer, share, drafts
@@ -224,8 +270,8 @@ Roster CSV columns (v1): `team, first_name, last_name, positions, squad_number, 
 - [x] Background removal: Cloudflare route
 - [x] Output sizes: portrait, square, story, print (landscape dropped)
 - [x] Final Score square + story designs approved
-- [ ] Square + story designs for Match Day, Team Sheet, Weekend Fixtures
-- [ ] Team display names and order (e.g. 1st XV, 2nd XV, 3rd XV, Vets, Women's, Minis & Juniors)
+- [x] Square + story designs for Match Day, Team Sheet, Weekend Fixtures (10 Dec)
+- [x] Team display names and order: 1st XV, Panthers, Pilgrims, Merovingians, Women's (Saturday by default), Minis & Juniors
 - [ ] Create Cloudflare account; API token as GitHub secret
 - [ ] Player photo consent wording (incl. Cloudflare processing)
 - [ ] Convert crest lettering to outlines (Owen, in Affinity)

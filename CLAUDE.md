@@ -42,7 +42,7 @@ A browser-only tool that lets club volunteers make on-brand match posters, plus 
   - No crest on posters
   - 80px side margins at 1080 wide
 
-## Status (6 Dec 2026)
+## Status (10 Dec 2026)
 - Done: scaffold, config, poster engine, Final Score in all three sizes (portrait, square, story), JPEG export, drafts, brand page stub.
 - Next, in order:
   1. Match Day
@@ -50,7 +50,7 @@ A browser-only tool that lets club volunteers make on-brand match posters, plus 
   3. Senior rosters (plain CSV, not encrypted: names and sponsors are public on the club site)
   4. Team Sheet
   5. Cloudflare cut-out Worker and the drag/resize player
-  6. Square and story layouts for the other posters, designed on the canvas first. Landscape was dropped.
+  6. Square and story layouts for Match Day, Team Sheet and Weekend Fixtures: all designs approved on the canvas; measurements in `docs/project-plan.md` §3 "Other sizes". Landscape was dropped.
   7. The full brand page and AI prompt pack
 
 ## Rules
