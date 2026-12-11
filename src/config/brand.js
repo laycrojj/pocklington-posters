@@ -64,6 +64,52 @@ export const sponsors = [
     main: true,
     showOnWeekendFixtures: true,
   },
+  {
+    name: 'Sweetmove',
+    src: asset('assets/sponsors/sweetmove.png'),
+    w: 300,
+    h: 169,
+    main: true,
+    showOnWeekendFixtures: true,
+  },
+  {
+    name: 'Laveracks',
+    src: asset('assets/sponsors/laveracks.png'),
+    w: 414,
+    h: 240,
+    main: true,
+    showOnWeekendFixtures: true,
+  },
+  {
+    name: 'Cooper\'s Marquees',
+    src: asset('assets/sponsors/coopers-marquees.png'),
+    w: 731,
+    h: 240,
+  },
+  {
+    name: 'Taylor Rose',
+    src: asset('assets/sponsors/taylor-rose.png'),
+    w: 670,
+    h: 240,
+  },
+  {
+    name: 'Newlay',
+    src: asset('assets/sponsors/newlay.png'),
+    w: 216,
+    h: 53,
+  },
+  {
+    name: 'Mass Architecture',
+    src: asset('assets/sponsors/mass-architecture.png'),
+    w: 468,
+    h: 240,
+  },
+  {
+    name: 'Langhan Roofing',
+    src: asset('assets/sponsors/langhan-roofing.png'),
+    w: 416,
+    h: 240,
+  },
 ];
 
 // Background photo library. focusX/focusY (0–1) = the point to keep in frame when cropping.
