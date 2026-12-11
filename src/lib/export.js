@@ -30,6 +30,19 @@ async function toDataUrl(url) {
   return cache.get(url);
 }
 
+// True if a unicode-range value (e.g. "U+0-FF, U+131, U+2000-206F") overlaps U+0000–024F.
+// An empty range means the whole font, so it counts.
+export function coversLatin(range) {
+  if (!range || !range.trim()) return true;
+  return range.split(',').some((part) => {
+    const m = part.trim().match(/^U\+([0-9A-F?]+)(?:-([0-9A-F]+))?$/i);
+    if (!m) return false;
+    const lo = parseInt(m[1].replace(/\?/g, '0'), 16);
+    const hi = m[2] ? parseInt(m[2], 16) : parseInt(m[1].replace(/\?/g, 'F'), 16);
+    return lo <= 0x24f && hi >= lo;
+  });
+}
+
 // @font-face rules for our families, rewritten with inlined font files.
 // Reads the rules @fontsource added to the page, so no font paths are hard-coded.
 let fontCss = null;
@@ -47,9 +60,10 @@ async function embeddedFontCss() {
       if (!(rule instanceof CSSFontFaceRule)) continue;
       const family = rule.style.getPropertyValue('font-family').replace(/["']/g, '').trim();
       if (!FAMILIES.includes(family)) continue;
-      const range = rule.style.getPropertyValue('unicode-range');
-      // Latin only: keeps the export small and covers every character we use.
-      if (range && !/U\+0000-00FF/i.test(range)) continue;
+      // Latin and Latin Extended only: keeps the export small and covers every character
+      // we use (accented names included). Browsers rewrite the range when they parse it
+      // (Chrome turns "U+0000-00FF" into "U+0-FF"), so compare numbers, not text.
+      if (!coversLatin(rule.style.getPropertyValue('unicode-range'))) continue;
       rules.push(rule);
     }
   }
@@ -74,7 +88,11 @@ export async function selfContainedSvg(svg) {
     await Promise.all(urls.map(async (u) => [u, await toDataUrl(new URL(u.replace(/&amp;/g, '&'), location.href).href)])),
   );
   let out = svg.replace(/href="([^"]+)"/g, (all, u) => (map.has(u) ? `href="${map.get(u)}"` : all));
-  const css = await embeddedFontCss().catch(() => '');
+  const css = await embeddedFontCss().catch((e) => {
+    console.warn('Poster export: fonts could not be embedded', e);
+    return '';
+  });
+  if (!css) console.warn('Poster export: no fonts found to embed; the image will use fallback fonts');
   if (css) out = out.replace(/(<svg[^>]*>)/, `$1<style>${css}</style>`);
   return out;
 }
