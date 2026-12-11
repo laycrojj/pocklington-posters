@@ -1,6 +1,8 @@
 // Single source of truth for the Pocklington RUFC brand.
 // Read by both the poster templates and the brand page, so they never drift.
 
+import { teams } from './teams.js';
+
 const BASE = (import.meta.env && import.meta.env.BASE_URL) || '/';
 export const asset = (path) => BASE + path.replace(/^\//, '');
 
@@ -50,8 +52,9 @@ export const texture = {
 };
 
 // Sponsors shown in the bottom row of the posters. w/h = the logo file's pixel size.
-// - teams: the team ids (from teams.js) a sponsor appears for, e.g. ['womens', 'vets'].
-//   Leave it out to show the sponsor on every team's posters.
+// - teams: the team ids (from teams.js) a sponsor appears for, e.g. ['womens', 'vets'], or a
+//   single id such as 'womens'. Leave it out and the sponsor is on no team's posters (only on
+//   Weekend Fixtures, if showOnWeekendFixtures is set).
 // - main: true = a main sponsor, placed in the middle of the row. Position only: which posters
 //   it appears on is still decided by teams.
 // - showOnWeekendFixtures: true = also shown on the club-wide Weekend Fixtures poster.
@@ -62,6 +65,7 @@ export const sponsors = [
     w: 524,
     h: 104,
     main: true,
+    teams: ['1st-xv','2nd-xv','3rd-xv'],
     showOnWeekendFixtures: true,
   },
   {
@@ -70,6 +74,7 @@ export const sponsors = [
     w: 300,
     h: 169,
     main: true,
+    teams: ['womens'],
     showOnWeekendFixtures: true,
   },
   {
@@ -128,9 +133,20 @@ export const photos = [
 // The sponsors for a poster, in display order. team = the poster's team; null = Weekend Fixtures.
 export function sponsorsFor(team) {
   const list = sponsors.filter((s) =>
-    team ? !s.teams || s.teams.includes(team.id) : s.showOnWeekendFixtures,
+    team ? sponsorTeams(s).includes(team.id) : s.showOnWeekendFixtures,
   );
   return mainInTheMiddle(list);
+}
+
+// A sponsor's team ids as a list, whether written as one id or several.
+const sponsorTeams = (s) => [].concat(s.teams ?? []);
+
+// Catch typos early: a misspelt team id would quietly hide the sponsor from every poster.
+const teamIds = new Set(teams.map((t) => t.id));
+for (const s of sponsors) {
+  for (const id of sponsorTeams(s)) {
+    if (!teamIds.has(id)) console.warn(`Sponsor "${s.name}" lists unknown team "${id}". Team ids are: ${[...teamIds].join(', ')}`);
+  }
 }
 
 // Main sponsors go in the middle; the others are split either side, keeping their order, at the
