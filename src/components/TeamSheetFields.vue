@@ -1,10 +1,11 @@
 <script setup>
 // Team Sheet fields: starting XV + 1–10 replacements, picked from the roster (sponsor fills in)
 // or typed for guests; captain; and the featured player's cut-out PNG.
-import { computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { teamById } from '../config/teams.js';
 import { rosterFor } from '../config/rosters.js';
 import { STARTERS, MAX_REPLACEMENTS, emptyPlayer } from '../posters/templates/teamSheet.js';
+import { cutoutAvailable, removeBackground, savedPassphrase, savePassphrase } from '../lib/cutout.js';
 
 const props = defineProps({ form: { type: Object, required: true } });
 
@@ -41,6 +42,47 @@ function onCutout(e) {
   };
   img.src = url;
   e.target.value = '';
+}
+
+// ----- Automatic cut-out from an ordinary photo (Cloudflare Worker) -----
+const autoCutout = cutoutAvailable();
+const hasPassphrase = ref(!!savedPassphrase());
+const passInput = ref('');
+const working = ref(false);
+const cutoutError = ref('');
+let pending = null; // AbortController for the request in flight
+
+function rememberPassphrase() {
+  if (!passInput.value.trim()) return;
+  savePassphrase(passInput.value);
+  passInput.value = '';
+  hasPassphrase.value = true;
+  cutoutError.value = '';
+}
+
+async function onPhotoForCutout(e) {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  pending?.abort();
+  pending = new AbortController();
+  working.value = true;
+  cutoutError.value = '';
+  try {
+    const { blob, w, h } = await removeBackground(file, { signal: pending.signal });
+    props.form.cutout = { src: URL.createObjectURL(blob), w, h };
+  } catch (err) {
+    if (err.name === 'AbortError') return;
+    cutoutError.value = err.message;
+    if (err.code === 'passphrase') hasPassphrase.value = false;
+  } finally {
+    working.value = false;
+  }
+}
+
+function cancelCutout() {
+  pending?.abort();
+  working.value = false;
 }
 </script>
 
@@ -88,17 +130,41 @@ function onCutout(e) {
 
   <fieldset class="cutout">
     <legend>Featured player</legend>
+    <div v-if="autoCutout && !hasPassphrase" class="cutout-row">
+      <label class="field pass">
+        <span>Club passphrase (asked once, then remembered on this device)</span>
+        <input v-model="passInput" type="password" autocomplete="current-password" @keydown.enter.prevent="rememberPassphrase" />
+      </label>
+      <button type="button" class="btn" @click="rememberPassphrase">Save</button>
+    </div>
     <div class="cutout-row">
+      <label v-if="autoCutout && hasPassphrase" :class="['btn', 'btn-primary', 'upload', { disabled: working }]">
+        <input type="file" accept="image/*" :disabled="working" @change="onPhotoForCutout" />
+        {{ working ? 'Removing the background…' : 'Take or choose a photo' }}
+      </label>
+      <button v-if="working" type="button" class="btn" @click="cancelCutout">Cancel</button>
       <label class="btn upload">
         <input type="file" accept="image/png,image/webp" @change="onCutout" />
-        {{ form.cutout ? 'Change cut-out' : 'Add a cut-out PNG' }}
+        {{ autoCutout ? 'Use a ready-made cut-out PNG' : form.cutout ? 'Change cut-out' : 'Add a cut-out PNG' }}
       </label>
-      <button v-if="form.cutout" type="button" class="btn" @click="form.cutout = null">Remove</button>
+      <button v-if="form.cutout && !working" type="button" class="btn" @click="form.cutout = null">Remove</button>
     </div>
+    <p v-if="cutoutError" class="error" role="alert">{{ cutoutError }}</p>
     <p class="hint">
-      A photo of one player with the background already removed (transparent PNG). It sits bottom-right,
-      behind the sponsors. Leave it out and that side stays as the background photo. Senior players only,
-      with their agreement. It stays on this device.
+      <template v-if="autoCutout">
+        A photo of one player: the background is removed automatically and the player sits bottom-right,
+        behind the sponsors. Or upload a cut-out you've already made (transparent PNG).
+      </template>
+      <template v-else>
+        A photo of one player with the background already removed (transparent PNG). It sits bottom-right,
+        behind the sponsors.
+      </template>
+      Leave it out and that side stays as the background photo. Senior players only, with their agreement.
+      <template v-if="autoCutout">
+        The photo is sent to Cloudflare to remove the background and isn't kept there; the cut-out stays on
+        this device.
+      </template>
+      <template v-else>It stays on this device.</template>
     </p>
   </fieldset>
 </template>
@@ -117,6 +183,11 @@ legend { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 
 .cutout-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .upload { cursor: pointer; position: relative; }
 .upload input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.upload.disabled { opacity: 0.6; cursor: progress; }
+.pass { flex: 1; min-width: 200px; }
+.pass input { min-height: 40px; padding: 0 8px; border: 1px solid var(--line); border-radius: 4px; font: inherit; }
+.cutout-row { align-items: flex-end; }
+.error { font-size: 13px; color: #b3261e; margin: 6px 0 0; }
 .hint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
 .link { align-self: flex-start; background: none; border: 0; padding: 8px 0; color: var(--muted); text-decoration: underline; }
 </style>

@@ -6,7 +6,7 @@ A browser-only tool that lets club volunteers make on-brand match posters, plus 
 - Vue 3 + Vite. No backend; hosted on GitHub Pages and deployed by `.github/workflows/deploy.yml` on every push to `main`.
 - `npm install`, `npm run dev`, `npm run build`
 - The Vite `base` comes from the `BASE_PATH` env var: `/<repo>/` on Pages, `/` locally.
-- Planned: one Cloudflare Worker (`worker/`, not built yet) for featured-player background removal (Images binding, `segment: "foreground"`). It's protected by the club passphrase.
+- One Cloudflare Worker (`worker/`) for featured-player background removal (Images binding, `segment: "foreground"`). It's protected by the club passphrase and an origin allow-list. The tool calls it through `removeBackground()` in `src/lib/cutout.js`; its address comes from `VITE_CUTOUT_URL` (`.env.local` locally, the `CUTOUT_URL` repo variable on Pages). Cloudflare setup steps: `docs/cloudflare-setup.md`. Deployed and tested locally 14 Dec 2026: `segment` works through the Images binding.
 
 ## How posters work
 - Each template in `src/posters/templates/` is a plain function returning an **SVG string**. The same SVG drives the preview (`v-html`) and the export.

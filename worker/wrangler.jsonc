@@ -1,0 +1,13 @@
+// Cloudflare Worker for the featured-player cut-out. Setup steps: docs/cloudflare-setup.md
+{
+  "name": "pocklington-cutout",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "images": { "binding": "IMAGES" },
+  "vars": {
+    // Pages allowed to call the Worker: the live site and local development.
+    "ALLOWED_ORIGINS": "https://laycrojj.github.io, http://localhost:5173"
+  }
+  // CLUB_PASSPHRASE is a secret, set with `npx wrangler secret put CLUB_PASSPHRASE`. Never put it here.
+}

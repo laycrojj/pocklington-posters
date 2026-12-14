@@ -30,6 +30,8 @@ jobs:
         env:
           # Set this to "/" once the site moves to a custom subdomain.
           BASE_PATH: /${{ github.event.repository.name }}/
+          # The cut-out Worker's address (repository variable). Empty = cut-out button hidden.
+          VITE_CUTOUT_URL: ${{ vars.CUTOUT_URL }}
 
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -44,3 +46,25 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # The featured-player cut-out Worker (worker/). Off until the repository variable
+  # DEPLOY_WORKER is "true"; needs the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets.
+  # The passphrase is set once in Cloudflare, not here (see docs/cloudflare-setup.md).
+  worker:
+    if: ${{ vars.DEPLOY_WORKER == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22 # wrangler needs 22+
+
+      - run: npm ci
+        working-directory: worker
+
+      - run: npx wrangler deploy
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

@@ -1,0 +1,13 @@
+{
+  "name": "pocklington-cutout",
+  "private": true,
+  "description": "Cloudflare Worker that removes the background from featured-player photos",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --remote",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
+}
