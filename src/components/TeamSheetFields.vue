@@ -4,7 +4,7 @@
 import { computed, ref, watch } from 'vue';
 import { teamById } from '../config/teams.js';
 import { rosterFor } from '../config/rosters.js';
-import { STARTERS, MAX_REPLACEMENTS, emptyPlayer } from '../posters/templates/teamSheet.js';
+import { STARTERS, MAX_REPLACEMENTS, emptyPlayer, defaultPlacement, SCALE_MIN, SCALE_MAX } from '../posters/templates/teamSheet.js';
 import { cutoutAvailable, removeBackground, savedPassphrase, savePassphrase } from '../lib/cutout.js';
 
 const props = defineProps({ form: { type: Object, required: true } });
@@ -39,6 +39,7 @@ function onCutout(e) {
   const img = new Image();
   img.onload = () => {
     props.form.cutout = { src: url, w: img.naturalWidth, h: img.naturalHeight };
+    props.form.placement = defaultPlacement();
   };
   img.src = url;
   e.target.value = '';
@@ -71,6 +72,7 @@ async function onPhotoForCutout(e) {
   try {
     const { blob, w, h } = await removeBackground(file, { signal: pending.signal });
     props.form.cutout = { src: URL.createObjectURL(blob), w, h };
+    props.form.placement = defaultPlacement();
   } catch (err) {
     if (err.name === 'AbortError') return;
     cutoutError.value = err.message;
@@ -150,6 +152,13 @@ function cancelCutout() {
       <button v-if="form.cutout && !working" type="button" class="btn" @click="form.cutout = null">Remove</button>
     </div>
     <p v-if="cutoutError" class="error" role="alert">{{ cutoutError }}</p>
+    <div v-if="form.cutout && form.placement" class="cutout-row size-row">
+      <label class="field size">
+        <span>Player size · {{ Math.round(form.placement.scale * 100) }}%</span>
+        <input v-model.number="form.placement.scale" type="range" :min="SCALE_MIN" :max="SCALE_MAX" step="0.01" />
+      </label>
+      <button type="button" class="btn" @click="form.placement = defaultPlacement()">Reset position</button>
+    </div>
     <p class="hint">
       <template v-if="autoCutout">
         A photo of one player: the background is removed automatically and the player sits bottom-right,
@@ -183,6 +192,8 @@ legend { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 
 .cutout-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .upload { cursor: pointer; position: relative; }
 .upload input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.size { flex: 1; min-width: 200px; }
+.size input { width: 100%; accent-color: var(--blue); min-height: 32px; }
 .upload.disabled { opacity: 0.6; cursor: progress; }
 .pass { flex: 1; min-width: 200px; }
 .pass input { min-height: 40px; padding: 0 8px; border: 1px solid var(--line); border-radius: 4px; font: inherit; }

@@ -59,6 +59,55 @@ const layouts = {
 
 export const emptyPlayer = () => ({ name: '', sponsor: '', sponsorShort: '' });
 
+// ----- Featured player placement -----
+// placement.x / .y move the player's bottom-centre away from its default spot (bottom-centre of the
+// cut-out area), as fractions of that area's width / height, so a position carries across sizes.
+// placement.scale = size relative to the default fit (the size slider).
+export const defaultPlacement = () => ({ x: 0, y: 0, scale: 1 });
+export const SCALE_MIN = 0.5;
+export const SCALE_MAX = 1.6;
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+function placementGeometry(cutout, size) {
+  const lay = layouts[size.id] || layouts.portrait;
+  const { w: aw, h: ah } = lay.player;
+  return { lay, aw, ah, fit: Math.min(aw / cutout.w, ah / cutout.h) };
+}
+
+// Keep the player sensible: its centre stays on the poster, and its cut-off bottom edge stays
+// hidden (no higher than halfway up the sponsor band, no more than 40% of it below the poster).
+function clampPlacement(p, cutout, size) {
+  const { lay, aw, ah, fit } = placementGeometry(cutout, size);
+  const scale = clamp(Number(p && p.scale) || 1, SCALE_MIN, SCALE_MAX);
+  const ih = cutout.h * fit * scale;
+  const homeX = size.w - aw / 2;
+  return {
+    x: clamp(Number(p && p.x) || 0, -homeX / aw, (size.w - homeX) / aw),
+    y: clamp(Number(p && p.y) || 0, -(lay.band * 0.5) / ah, (ih * 0.4) / ah),
+    scale,
+  };
+}
+
+// Where the cut-out is drawn, in poster pixels (null = no cut-out). The tool uses this to hit-test drags.
+export function playerRect(data, size) {
+  const c = data.cutout;
+  if (!c || !c.src) return null;
+  const { aw, ah, fit } = placementGeometry(c, size);
+  const p = clampPlacement(data.placement, c, size);
+  const w = c.w * fit * p.scale;
+  const h = c.h * fit * p.scale;
+  const cx = size.w - aw / 2 + p.x * aw;
+  const bottom = size.h + p.y * ah;
+  return { x: cx - w / 2, y: bottom - h, w, h };
+}
+
+// A drag of (dx, dy) poster pixels from placement `from` → the new placement.
+export function movePlacement(from, dx, dy, cutout, size) {
+  const { aw, ah } = placementGeometry(cutout, size);
+  const start = clampPlacement(from, cutout, size);
+  return clampPlacement({ ...start, x: start.x + dx / aw, y: start.y + dy / ah }, cutout, size);
+}
+
 export const teamSheet = {
   id: 'team-sheet',
   name: 'Team Sheet',
@@ -75,9 +124,12 @@ export const teamSheet = {
     replacements: 4,
     captain: null, // index into players
     cutout: null, // { src, w, h }: transparent PNG of the featured player
+    placement: defaultPlacement(), // where the player sits: see playerRect
     photoId: 'match-action-01',
   },
   render,
+  playerRect,
+  movePlacement,
 };
 
 function render(data, size, { team, photo }) {
@@ -167,10 +219,11 @@ function render(data, size, { team, photo }) {
     y += rowH + 1;
   }
 
-  // ----- Featured player: the cut-out sits bottom-centre of its area, bleeding off the bottom -----
-  const c = data.cutout;
-  const cutout = c && c.src
-    ? `<image href="${esc(c.src)}" x="${w - lay.player.w}" y="${h - lay.player.h}" width="${lay.player.w}" height="${lay.player.h}" preserveAspectRatio="xMidYMax meet"/>`
+  // ----- Featured player: bottom-centre of its area by default, bleeding off the bottom; can be
+  // moved and resized (placement). Drawn under the sponsor band and the riso texture. -----
+  const pr = playerRect(data, size);
+  const cutout = pr
+    ? `<image href="${esc(data.cutout.src)}" x="${pr.x.toFixed(1)}" y="${pr.y.toFixed(1)}" width="${pr.w.toFixed(1)}" height="${pr.h.toFixed(1)}" preserveAspectRatio="none"/>`
     : '';
 
   const label = `Team sheet: ${team.name} v ${data.opposition}`;

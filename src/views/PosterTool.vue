@@ -62,6 +62,54 @@ const svg = computed(() => {
   return renderPoster(templateId.value, form, sizeId.value);
 });
 
+// ----- Drag the featured player around the preview (Team Sheet) -----
+// The template says where the player is drawn (playerRect) and how a drag moves it (movePlacement),
+// so the limits live in one place. Positions are worked out in poster pixels.
+const previewEl = ref(null);
+const canDrag = computed(() => !!(tpl.value.playerRect && form.cutout));
+const overPlayer = ref(false);
+const dragging = ref(false);
+let drag = null;
+let frame = 0;
+
+function posterPoint(e) {
+  const r = previewEl.value.getBoundingClientRect();
+  const s = sizes[sizeId.value];
+  return { x: ((e.clientX - r.left) * s.w) / r.width, y: ((e.clientY - r.top) * s.h) / r.height };
+}
+function onPlayer(pt) {
+  const r = tpl.value.playerRect(form, sizes[sizeId.value]);
+  return !!r && pt.x >= r.x && pt.x <= r.x + r.w && pt.y >= r.y && pt.y <= r.y + r.h;
+}
+function onPointerDown(e) {
+  if (!canDrag.value || e.button > 0) return;
+  const start = posterPoint(e);
+  if (!onPlayer(start)) return;
+  e.preventDefault();
+  previewEl.value.setPointerCapture(e.pointerId);
+  drag = { id: e.pointerId, start, from: { ...form.placement } };
+  dragging.value = true;
+}
+function onPointerMove(e) {
+  if (!canDrag.value) return;
+  if (!drag) {
+    if (e.pointerType === 'mouse') overPlayer.value = onPlayer(posterPoint(e));
+    return;
+  }
+  if (e.pointerId !== drag.id) return;
+  const pt = posterPoint(e);
+  cancelAnimationFrame(frame); // at most one re-render per screen refresh
+  frame = requestAnimationFrame(() => {
+    if (!drag) return;
+    form.placement = tpl.value.movePlacement(drag.from, pt.x - drag.start.x, pt.y - drag.start.y, form.cutout, sizes[sizeId.value]);
+  });
+}
+function onPointerUp(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  drag = null;
+  dragging.value = false;
+}
+
 // ----- Own photo upload (stays on this device) -----
 function onPhoto(e) {
   const file = e.target.files && e.target.files[0];
@@ -226,7 +274,18 @@ async function exportPoster(mode) {
     </section>
 
     <section class="stage">
-      <div class="preview" :style="previewStyle" v-html="svg"></div>
+      <div
+        ref="previewEl"
+        :class="['preview', { draggable: canDrag, grab: overPlayer, dragging }]"
+        :style="previewStyle"
+        @pointerdown="onPointerDown"
+        @pointermove="onPointerMove"
+        @pointerup="onPointerUp"
+        @pointercancel="onPointerUp"
+        @pointerleave="overPlayer = false"
+        v-html="svg"
+      ></div>
+      <p v-if="canDrag" class="hint drag-hint">Drag the player to move them. Use the size slider to make them bigger or smaller.</p>
       <div class="actions">
         <button v-if="shareable" type="button" class="btn btn-gold" :disabled="busy" @click="exportPoster('share')">
           {{ busy ? 'Preparing…' : 'Share' }}
@@ -263,6 +322,11 @@ h1 { font-family: var(--display); font-weight: 800; font-size: 48px; text-transf
 .link { align-self: flex-start; background: none; border: 0; padding: 8px 0; color: var(--muted); text-decoration: underline; }
 .preview { box-shadow: 0 10px 30px rgba(1, 11, 24, 0.25); background: #010b18; }
 .preview :deep(svg) { width: 100%; height: 100%; display: block; }
+/* With a player to drag, touches on the preview move the player instead of scrolling the page. */
+.preview.draggable { touch-action: none; user-select: none; }
+.preview.grab { cursor: grab; }
+.preview.dragging { cursor: grabbing; }
+.drag-hint { margin: -4px 0 0; text-align: center; }
 .actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .msg { min-height: 1.4em; margin: 0; font-size: 14px; color: var(--muted); }
 @media (max-width: 800px) { .stage { position: static; } }
